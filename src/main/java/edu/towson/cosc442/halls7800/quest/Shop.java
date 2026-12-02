@@ -1,5 +1,9 @@
 package edu.towson.cosc442.halls7800.quest;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.item.EquippableItem;
 import edu.towson.cosc442.halls7800.item.Food;
@@ -12,9 +16,6 @@ import edu.towson.cosc442.halls7800.item.Scroll;
 import edu.towson.cosc442.halls7800.item.ThrownWeapon;
 import edu.towson.cosc442.halls7800.item.Wand;
 import edu.towson.cosc442.halls7800.util.Rng;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 /**
  * Conover's Curio &amp; Circuit, the Atrium shop. Items are sold at
@@ -99,12 +100,12 @@ public class Shop {
         if (player.gold() < price) {
             return "\"That's " + price + " gold. Come back when the purse is heavier.\"";
         }
-        player.spendGold(price);
-        stock.remove(index);
-        id.identify(item);
         if (!player.inventory().add(item)) {
             return "\"Your pack's full. Even I can't fit more in there.\"";
         }
+        player.spendGold(price);
+        stock.remove(index);
+        id.identify(item);
         return "You buy " + item.describe(id) + " for " + price + " gold.";
     }
 
