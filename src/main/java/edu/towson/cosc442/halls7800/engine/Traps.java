@@ -1,5 +1,8 @@
 package edu.towson.cosc442.halls7800.engine;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.entity.Player;
@@ -10,8 +13,6 @@ import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
 import edu.towson.cosc442.halls7800.world.Trap;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Trap effects and searching for hidden things.
@@ -71,7 +72,11 @@ public final class Traps {
             }
             case TRAPDOOR -> {
                 int damage = player.takeDamage(3);
-                if (player.isAlive() && depth < session.deepestDepth() - 1) {
+                if (
+                    player.isAlive()
+                    && depth < session.deepestDepth() - 1
+                    && session.livingBoss() == null
+                ) {
                     session.message("The floor gives way beneath you! You fall, taking " + damage + " damage.");
                     session.changeFloor(depth + 1);
                 } else {
