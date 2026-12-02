@@ -1,5 +1,7 @@
 package edu.towson.cosc442.halls7800.engine;
 
+import java.util.Objects;
+
 import edu.towson.cosc442.halls7800.combat.Combat;
 import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.entity.Companion;
@@ -14,7 +16,6 @@ import edu.towson.cosc442.halls7800.world.Direction;
 import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
-import java.util.Objects;
 
 /**
  * Moves the player one tile. Walking into a monster attacks it, walking into a friendly character
@@ -84,7 +85,7 @@ public record MoveCommand(Direction direction) implements Command {
             if (stumbled) {
                 return CommandResult.acted(cost, "You stumble into a locked door.");
             }
-            return unlock(session, player, floor, target, cost);
+            return unlock(session, player, floor, target, actual, cost);
         }
         if (!floor.canStep(from, actual, false)) {
             if (stumbled) {
@@ -104,16 +105,19 @@ public record MoveCommand(Direction direction) implements Command {
         return CommandResult.acted(cost, message);
     }
 
-    private static CommandResult unlock(GameSession session, Player player, Floor floor, Position door, int cost) {
+    private static CommandResult unlock(GameSession session, Player player, Floor floor, Position door, Direction actual, int cost) {
+        if (actual.isDiagonal()) {
+            return CommandResult.rejected("You can't reach the door from that angle.");
+        }
         for (KeyItem key : player.inventory().ofType(KeyItem.class)) {
             if (key.opens(floor.depth()) && !key.isMaster()) {
                 player.inventory().removeOne(key);
-                return openVault(session, floor, door, cost, "You unlock the vault door. The key stays stuck in the lock.");
+                return openVault(session, floor, door, actual, cost, "You unlock the vault door. The key stays stuck in the lock.");
             }
         }
         for (KeyItem key : player.inventory().ofType(KeyItem.class)) {
             if (key.isMaster()) {
-                return openVault(session, floor, door, cost, "Your master key turns smoothly in the lock.");
+                return openVault(session, floor, door, actual, cost, "Your master key turns smoothly in the lock.");
             }
         }
         if (!player.inventory().ofType(KeyItem.class).isEmpty()) {
@@ -122,7 +126,7 @@ public record MoveCommand(Direction direction) implements Command {
         return CommandResult.rejected("The door is locked. Somewhere on this floor there must be a key.");
     }
 
-    private static CommandResult openVault(GameSession session, Floor floor, Position door, int cost, String text) {
+    private static CommandResult openVault(GameSession session, Floor floor, Position door, Direction dir , int cost, String text) {
         floor.setTerrain(door, Terrain.DOOR_OPEN);
         session.quests().onVaultUnlocked();
         session.publish(new GameEvent(GameEvent.Type.DOOR_CHANGED, null, door, floor.depth()));
