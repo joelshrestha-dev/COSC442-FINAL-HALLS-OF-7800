@@ -1,15 +1,16 @@
 package edu.towson.cosc442.halls7800.quest;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
 import edu.towson.cosc442.halls7800.engine.GameRules;
 import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.entity.MonsterType;
 import edu.towson.cosc442.halls7800.item.Inventory;
 import edu.towson.cosc442.halls7800.item.QuestItem;
 import edu.towson.cosc442.halls7800.world.Floor;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * All quests in a run, plus the small amount of extra state they need. Progress is recomputed
@@ -83,7 +84,8 @@ public class QuestLog {
     public static int countQuestItems(Inventory pack, QuestItem.Kind kind) {
         return (int) pack.ofType(QuestItem.class).stream()
                 .filter(q -> q.kind() == kind)
-                .count();
+                .mapToInt(QuestItem::quantity)
+                .sum();
     }
 
     /**

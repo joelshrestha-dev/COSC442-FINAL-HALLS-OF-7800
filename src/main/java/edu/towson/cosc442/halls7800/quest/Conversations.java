@@ -1,5 +1,8 @@
 package edu.towson.cosc442.halls7800.quest;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.entity.Monster;
@@ -16,8 +19,6 @@ import edu.towson.cosc442.halls7800.item.Scroll;
 import edu.towson.cosc442.halls7800.util.RandomStream;
 import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.Position;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * What happens when the player talks to each NPC: dialogue, starting and finishing quests,
