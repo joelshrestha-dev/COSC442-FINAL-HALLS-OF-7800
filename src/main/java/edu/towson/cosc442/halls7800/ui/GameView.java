@@ -1,51 +1,52 @@
 package edu.towson.cosc442.halls7800.ui;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
 import edu.towson.cosc442.halls7800.effect.StatusEffect;
 import edu.towson.cosc442.halls7800.engine.Command;
-import edu.towson.cosc442.halls7800.engine.GamePhase;
-import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.engine.DropCommand;
 import edu.towson.cosc442.halls7800.engine.Examiner;
-import edu.towson.cosc442.halls7800.ui.audio.AudioPlayer;
-import edu.towson.cosc442.halls7800.ui.audio.Tune;
-import edu.towson.cosc442.halls7800.world.Direction;
-import edu.towson.cosc442.halls7800.world.Terrain;
+import edu.towson.cosc442.halls7800.engine.GamePhase;
+import edu.towson.cosc442.halls7800.engine.GameSession;
+import edu.towson.cosc442.halls7800.engine.MessageLog;
+import edu.towson.cosc442.halls7800.engine.RunStats;
 import edu.towson.cosc442.halls7800.engine.ThrowCommand;
 import edu.towson.cosc442.halls7800.engine.UseItemCommand;
+import edu.towson.cosc442.halls7800.entity.Companion;
+import edu.towson.cosc442.halls7800.entity.Monster;
+import edu.towson.cosc442.halls7800.entity.Npc;
 import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.item.Inventory;
 import edu.towson.cosc442.halls7800.item.Item;
-import edu.towson.cosc442.halls7800.entity.Companion;
-import edu.towson.cosc442.halls7800.entity.Npc;
-import edu.towson.cosc442.halls7800.engine.RunStats;
 import edu.towson.cosc442.halls7800.progression.Experience;
-import edu.towson.cosc442.halls7800.progression.ScoreCalculator;
-import javafx.scene.Parent;
 import edu.towson.cosc442.halls7800.progression.Perk;
+import edu.towson.cosc442.halls7800.progression.ScoreCalculator;
 import edu.towson.cosc442.halls7800.quest.Quest;
 import edu.towson.cosc442.halls7800.quest.Shop;
-import edu.towson.cosc442.halls7800.world.Trap;
-import java.util.Map;
-import javafx.scene.input.KeyCode;
-import javafx.scene.paint.Color;
-import javafx.scene.text.TextAlignment;
-import edu.towson.cosc442.halls7800.engine.GameSession;
-import edu.towson.cosc442.halls7800.engine.MessageLog;
+import edu.towson.cosc442.halls7800.ui.audio.AudioPlayer;
+import edu.towson.cosc442.halls7800.ui.audio.Tune;
+import edu.towson.cosc442.halls7800.world.Direction;
 import edu.towson.cosc442.halls7800.world.FloorView;
 import edu.towson.cosc442.halls7800.world.Position;
+import edu.towson.cosc442.halls7800.world.Terrain;
+import edu.towson.cosc442.halls7800.world.Trap;
 import edu.towson.cosc442.halls7800.world.Zone;
-import java.util.ArrayList;
-import java.util.List;
 import javafx.geometry.Insets;
+import javafx.scene.Parent;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.text.TextAlignment;
 
 /**
  * The main game screen: the map in the center, a status panel on the right and the message log
@@ -308,6 +309,7 @@ public class GameView extends BorderPane implements Screen {
         StringBuilder status = new StringBuilder(player.name())
                 .append("\nLevel   ").append(player.level())
                 .append("\nHP      ").append(player.hp()).append(" / ").append(player.maxHp())
+                .append("\nHunger  ").append(player.satiety()).append(" / ").append(player.maxSatiety())
                 .append("\nXP      ").append(player.experience()).append(" / ")
                 .append(Experience.thresholdFor(nextLevel))
                 .append("\nGold    ").append(player.gold())

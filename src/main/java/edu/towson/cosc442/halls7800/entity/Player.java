@@ -1,5 +1,11 @@
 package edu.towson.cosc442.halls7800.entity;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
 import edu.towson.cosc442.halls7800.combat.AttackProfile;
 import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.item.Armor;
@@ -9,11 +15,6 @@ import edu.towson.cosc442.halls7800.progression.Experience;
 import edu.towson.cosc442.halls7800.progression.Perk;
 import edu.towson.cosc442.halls7800.util.Rng;
 import edu.towson.cosc442.halls7800.world.Position;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
 
 /**
  * The adventurer controlled by the user. The player's actions come from commands submitted to
@@ -236,6 +237,11 @@ public class Player extends Creature {
     /** @return current satiety */
     public int satiety() {
         return satiety;
+    }
+
+    /** @return max satiety */
+    public int maxSatiety() {
+        return MAX_SATIETY;
     }
 
     /** @return hunger level derived from satiety */
