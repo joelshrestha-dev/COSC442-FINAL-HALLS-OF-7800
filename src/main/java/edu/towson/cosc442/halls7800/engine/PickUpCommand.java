@@ -1,11 +1,12 @@
 package edu.towson.cosc442.halls7800.engine;
 
+import java.util.List;
+
 import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.item.Gold;
 import edu.towson.cosc442.halls7800.item.Inventory;
 import edu.towson.cosc442.halls7800.item.Item;
 import edu.towson.cosc442.halls7800.world.Position;
-import java.util.List;
 
 /**
  * Picks up the top item of the pile under the player (the most recently dropped).
@@ -41,7 +42,8 @@ public final class PickUpCommand implements Command {
         player.inventory().add(item);
         session.signal(GameEvent.Type.ITEM_PICKED_UP, here);
         int slot = player.inventory().indexOf(item);
-        String letter = slot >= 0 ? String.valueOf(Inventory.letterFor(slot)) : "?";
-        return CommandResult.acted(player.actionCost(), "You pick up " + description + " (" + letter + ").");
+        String letter = ((slot >= 0) ? (String.valueOf(Inventory.letterFor(slot))) : "?");
+        
+        return CommandResult.acted(player.actionCost(), " You pick up " + description + " (" + letter + ").");
     }
 }

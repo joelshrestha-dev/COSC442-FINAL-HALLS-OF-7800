@@ -121,7 +121,13 @@ public class Inventory {
      * @return its slot index, or -1
      */
     public int indexOf(Item item) {
-        return items.indexOf(item);
+        int slot = items.indexOf(item);
+        if (slot >= 0 || item == null) {
+            return slot;
+        }
+
+        Item stack = findStackFor(item);
+        return stack == null ? -1 : items.indexOf(stack);
     }
 
     /**
