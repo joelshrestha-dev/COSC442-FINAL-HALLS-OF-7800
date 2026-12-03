@@ -21,4 +21,19 @@ class FieldOfViewTest {
         assertTrue(visible.contains(new Position(4, 1)), "the wall itself is visible");
         assertFalse(visible.contains(new Position(5, 1)));
     }
+
+    @Test
+    void visibilityIncludesRadiusBoundaryAndExcludesNextTile() {
+        Floor floor = FloorParser.parse("test", 1, "#######", "#@....#", "#######");
+        Position origin = new Position(1, 1);
+        Position boundary = new Position(3, 1);
+        Position outside = new Position(4, 1);
+
+        Set<Position> visible = FieldOfView.compute(floor, origin, 2);
+
+        assertTrue(visible.contains(boundary));
+        assertFalse(visible.contains(outside));
+        assertTrue(FieldOfView.canSee(floor, origin, boundary, 2));
+        assertFalse(FieldOfView.canSee(floor, origin, outside, 2));
+    }
 }

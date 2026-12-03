@@ -1,6 +1,7 @@
 package edu.towson.cosc442.halls7800.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
@@ -44,5 +45,15 @@ class GameSessionTest {
 
         assertEquals(Terrain.DOOR_OPEN, game.floor().terrainAt(new Position(3, 1)));
         assertEquals(new Position(2, 1), game.player().position());
+    }
+
+    @Test
+    void rejectedMoveLeavesPositionAndTurnUnchanged() {
+        Position start = game.player().position();
+
+        assertFalse(game.submit(new MoveCommand(Direction.NORTH)).performed());
+
+        assertEquals(start, game.player().position());
+        assertEquals(0, game.turn());
     }
 }

@@ -22,4 +22,11 @@ class PathfinderTest {
         // 6, not 5: diagonal steps may not cut the corner at the bottom of the wall.
         assertEquals(6, path.size());
     }
+
+    @Test
+    void unreachableTargetReturnsNoPath() {
+        Floor floor = FloorParser.parse("test", 1, "#######", "#@.#..#", "#######");
+
+        assertEquals(List.of(), Pathfinder.findPath(floor, new Position(1, 1), new Position(5, 1)));
+    }
 }

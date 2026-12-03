@@ -1,6 +1,8 @@
 package edu.towson.cosc442.halls7800.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import org.junit.jupiter.api.Test;
@@ -37,5 +39,20 @@ class TurnSchedulerTest {
 
         assertEquals(8, fast.actions);
         assertEquals(4, normal.actions);
+    }
+
+    @Test
+    void removedActorStopsTakingTurns() {
+        GameSession game = new GameSession(1L, new FixedFloorSource().add("Room", "#####", "#@..#", "#####"), "Tester");
+        CountingActor actor = new CountingActor(100);
+        game.scheduler().add(actor, 1);
+        game.submit(new WaitCommand());
+        assertEquals(1, actor.actions);
+
+        assertTrue(game.scheduler().remove(actor));
+        game.submit(new WaitCommand());
+
+        assertFalse(game.scheduler().contains(actor));
+        assertEquals(1, actor.actions);
     }
 }

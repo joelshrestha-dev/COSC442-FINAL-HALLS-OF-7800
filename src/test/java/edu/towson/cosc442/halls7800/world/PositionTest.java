@@ -15,4 +15,9 @@ class PositionTest {
     void stepNorthDecreasesRow() {
         assertEquals(new Position(3, 1), new Position(3, 2).step(Direction.NORTH));
     }
+
+    @Test
+    void diagonalStepChangesBothCoordinates() {
+        assertEquals(new Position(4, 3), new Position(3, 2).step(Direction.SOUTH_EAST));
+    }
 }
