@@ -1,13 +1,15 @@
 package edu.towson.cosc442.halls7800.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import edu.towson.cosc442.halls7800.effect.EffectType;
+import edu.towson.cosc442.halls7800.engine.GameEvent;
 import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.util.RandomStream;
 import edu.towson.cosc442.halls7800.util.Rng;
 import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.Position;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Phase changes for bosses. Each boss has HP thresholds; when its HP first drops to or below the
@@ -75,7 +77,21 @@ public final class BossAi {
                 boss.applyEffect(EffectType.SHIELDED, LONG_EFFECT, 25);
                 session.messageIfVisible(boss.position(), "The Zero-Day Wyrm's scales harden into an unpatched shell!");
             }
-            case HOLLOW_REGISTRAR -> registrarPhase(boss, phase, session);
+            case HOLLOW_REGISTRAR -> {
+                registrarPhase(boss, phase, session);
+                int egg_prob = session.rng(RandomStream.AI).nextInt(1000);
+                if (egg_prob == 0) {
+                    session.publish(new GameEvent(
+                        GameEvent.Type.RUN_RESTART_REQUESTED,
+                        "The Hollow Registrar has rejected your transcript. Back to the Atrium!",
+                        boss.position(),
+                        session.floor().depth()));
+                } else if (egg_prob <= 10) {
+                    session.messageIfVisible(boss.position(),
+                    "The Hollow Registrar peruses your transcript, and accelerates your registration!");
+                    boss.applyEffect(EffectType.HASTED, LONG_EFFECT, 0);
+                }
+            }
             default -> {
                 // not a boss with phases
             }

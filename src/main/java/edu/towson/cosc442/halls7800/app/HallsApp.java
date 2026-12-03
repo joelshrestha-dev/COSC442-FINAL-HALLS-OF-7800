@@ -1,6 +1,12 @@
 package edu.towson.cosc442.halls7800.app;
 
+import java.io.UncheckedIOException;
+import java.time.LocalDate;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+
 import edu.towson.cosc442.halls7800.engine.Difficulty;
+import edu.towson.cosc442.halls7800.engine.GameEvent;
 import edu.towson.cosc442.halls7800.engine.GamePhase;
 import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.gen.GameFactory;
@@ -11,19 +17,16 @@ import edu.towson.cosc442.halls7800.persist.RunRecord;
 import edu.towson.cosc442.halls7800.persist.SaveStore;
 import edu.towson.cosc442.halls7800.progression.Achievement;
 import edu.towson.cosc442.halls7800.progression.ScoreCalculator;
-import java.util.Set;
 import edu.towson.cosc442.halls7800.ui.GameView;
 import edu.towson.cosc442.halls7800.ui.Screen;
 import edu.towson.cosc442.halls7800.ui.TitleScreen;
 import edu.towson.cosc442.halls7800.ui.audio.AudioPlayer;
 import edu.towson.cosc442.halls7800.ui.audio.Tune;
-import javafx.scene.input.KeyCode;
-import java.io.UncheckedIOException;
-import java.time.LocalDate;
-import java.util.concurrent.ThreadLocalRandom;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 
@@ -175,6 +178,17 @@ public class HallsApp extends Application implements TitleScreen.Actions, GameVi
 
     private void showGame(GameSession session) {
         current = session;
+        session.events().subscribe(event -> {
+            if (event.type() == GameEvent.Type.RUN_RESTART_REQUESTED) {
+                Platform.runLater(() -> {
+                    if (current == session) {
+                        new Alert(Alert.AlertType.INFORMATION, "Reenrolling...").showAndWait();
+                        showGame(GameFactory.newGame(
+                                session.seed(), session.player().name(), session.difficulty()));
+                    }
+                });
+            }
+        });
         GameView view = new GameView(session, this, audio);
         setScreen(view);
         view.refresh();

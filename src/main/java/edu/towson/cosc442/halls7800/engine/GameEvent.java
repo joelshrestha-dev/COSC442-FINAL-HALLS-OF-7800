@@ -61,6 +61,8 @@ public record GameEvent(Type type, String message, Position position, int depth)
         /** The player talked to a character; the message holds the character's name. */
         TALKED,
         /** The player earned an achievement. */
-        ACHIEVEMENT
+        ACHIEVEMENT,
+        /** The run was requested to be restarted by the easter egg */
+        RUN_RESTART_REQUESTED
     }
 }
