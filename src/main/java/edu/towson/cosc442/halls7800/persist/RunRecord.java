@@ -1,10 +1,11 @@
 package edu.towson.cosc442.halls7800.persist;
 
-import edu.towson.cosc442.halls7800.engine.Difficulty;
-import edu.towson.cosc442.halls7800.engine.GameSession;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+import edu.towson.cosc442.halls7800.engine.Difficulty;
+import edu.towson.cosc442.halls7800.engine.GameSession;
 
 /**
  * Everything needed to recreate a run: the seed, difficulty, player name, and every action taken.
