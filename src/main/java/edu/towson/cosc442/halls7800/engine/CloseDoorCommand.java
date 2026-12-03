@@ -1,11 +1,12 @@
 package edu.towson.cosc442.halls7800.engine;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import edu.towson.cosc442.halls7800.world.Direction;
 import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Closes an adjacent open door. With no direction, closes the only open door next to the player.
@@ -56,7 +57,7 @@ public final class CloseDoorCommand implements Command {
             }
             target = candidates.get(0);
         }
-        if (session.monsterAt(target) != null) {
+        if (session.monsterAt(target) != null || session.isOccupied(target)) {
             return CommandResult.rejected("Something is standing in the doorway.");
         }
         floor.setTerrain(target, Terrain.DOOR_CLOSED);
