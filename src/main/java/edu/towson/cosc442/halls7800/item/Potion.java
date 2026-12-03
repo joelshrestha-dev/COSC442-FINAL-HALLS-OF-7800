@@ -2,6 +2,8 @@ package edu.towson.cosc442.halls7800.item;
 
 import java.util.Objects;
 
+import edu.towson.cosc442.halls7800.combat.AttackProfile;
+
 /**
  * A drinkable potion. Until a kind is identified, potions of that kind are known only by their
  * color, which is shuffled every run.
@@ -65,6 +67,15 @@ public class Potion extends Item {
     /** @return the potion kind */
     public Kind kind() {
         return kind;
+    }
+
+    /**
+     * @param throwerAccuracy the thrower's accuracy
+     * @return the attack made by one missile
+     */
+    public AttackProfile profile(int throwerAccuracy) {
+        return AttackProfile.basic(throwerAccuracy + 0, 0, 0, 0,
+                "throw a " + kind.displayName + " at");
     }
 
     @Override

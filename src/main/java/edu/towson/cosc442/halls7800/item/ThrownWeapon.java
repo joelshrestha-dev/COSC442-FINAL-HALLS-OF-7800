@@ -1,7 +1,8 @@
 package edu.towson.cosc442.halls7800.item;
 
-import edu.towson.cosc442.halls7800.combat.AttackProfile;
 import java.util.Objects;
+
+import edu.towson.cosc442.halls7800.combat.AttackProfile;
 
 /**
  * Stackable missiles thrown at a distant target. A thrown missile lands where it hits or stops and
@@ -20,7 +21,7 @@ public class ThrownWeapon extends Item {
         DART("dart", "darts", 1, 3, 2, 1, 10, 2),
         THROWING_KNIFE("throwing knife", "throwing knives", 2, 5, 1, 2, 7, 4),
         JAVELIN("javelin", "javelins", 4, 8, -1, 4, 5, 8);
-
+        
         private final String singular;
         private final String plural;
         private final int minDamage;

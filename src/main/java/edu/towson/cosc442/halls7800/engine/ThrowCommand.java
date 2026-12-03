@@ -1,13 +1,17 @@
 package edu.towson.cosc442.halls7800.engine;
 
+import java.util.List;
+
 import edu.towson.cosc442.halls7800.combat.Combat;
+import edu.towson.cosc442.halls7800.effect.EffectManager;
+import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.item.Item;
+import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.item.ThrownWeapon;
 import edu.towson.cosc442.halls7800.world.LineOfSight;
 import edu.towson.cosc442.halls7800.world.Position;
-import java.util.List;
 
 /**
  * Throws one missile from a pack slot at the nearest visible monster within range. The missile
@@ -26,28 +30,67 @@ public record ThrowCommand(int slot) implements Command {
     public CommandResult execute(GameSession session) {
         Player player = session.player();
         Item item = player.inventory().get(slot);
+        // ThrownWeapon missiles = null;
         if (item == null) {
             return CommandResult.rejected("You don't have that item.");
         }
-        if (!(item instanceof ThrownWeapon missiles)) {
+        if (!(item instanceof ThrownWeapon) && !(item instanceof Potion)) {
             return CommandResult.rejected("That isn't made for throwing.");
         }
         Monster target = nearestTarget(session);
         if (target == null) {
             return CommandResult.rejected("There is nothing in range to throw at.");
         }
-        ThrownWeapon one = (ThrownWeapon) player.inventory().removeOne(missiles);
         List<Position> flight = LineOfSight.trajectory(session.floor(), player.position(), target.position(),
-                ThrownWeapon.RANGE);
+                    ThrownWeapon.RANGE);
         Position landing = flight.isEmpty() ? player.position() : flight.get(flight.size() - 1);
-        if (landing.equals(target.position())) {
-            Combat.attackWith(session, player, target, one.profile(player.accuracy()), true);
-            session.placeItem(target.position(), one);
-        } else {
-            session.placeItem(landing, one);
-            session.message("The " + one.name(session.identification()) + " falls short.");
+        if (item instanceof Potion potion) {
+            ShatterPotion(session, (Potion) player.inventory().removeOne(potion), target, landing);
+        } else if (item instanceof ThrownWeapon missiles) {
+            ThrownWeapon one = (ThrownWeapon) player.inventory().removeOne(missiles);
+            if (landing.equals(target.position())) {
+                Combat.attackWith(session, player, target, one.profile(player.accuracy()), true);
+                session.placeItem(target.position(), one);
+            } else {
+                session.placeItem(landing, one);
+                session.message("The " + one.name(session.identification()) + " falls short.");
+            }
         }
         return CommandResult.acted(player.actionCost());
+    }
+
+    private void ShatterPotion(GameSession session, Potion potion, Monster target, Position landing) {
+        if (potion.kind() == Potion.Kind.LIQUID_FIRE) {
+            Hazards.ignite(session, landing);
+        }
+
+        String name = potion.name(session.identification());
+        if (!landing.equals(target.position())) {
+            session.message("The " + name + " falls short and shatters.");
+            return;
+        }
+
+        target.alert();
+        target.setLastKnownPlayerPosition(session.player().position());
+        session.message("The " + name + " shatters on " + target.object() + ".");
+
+        EffectManager.Outcome outcome = switch (potion.kind()) {
+            case POISON -> target.applyEffect(EffectType.POISONED, 6, 2);
+            case CONFUSION -> target.applyEffect(EffectType.CONFUSED, 8, 0);
+            case BLINDNESS -> target.applyEffect(EffectType.BLINDED, 10, 0);
+            case LIQUID_FIRE -> target.applyEffect(EffectType.BURNING, 4, 2);
+            default -> null;
+        };
+
+        if (outcome == null) {
+            session.message("The potion was wasted.");
+        } else if (outcome == EffectManager.Outcome.APPLIED || outcome == EffectManager.Outcome.STACKED) {
+            if (session.currentFloor().isVisible(target.position())) {
+                session.identification().identify(potion);
+            }
+        } else {
+            session.message("The potion has no effect.");
+        }
     }
 
     /**
