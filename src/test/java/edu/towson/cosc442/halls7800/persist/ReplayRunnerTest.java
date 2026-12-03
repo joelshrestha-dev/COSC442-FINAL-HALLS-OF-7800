@@ -4,22 +4,58 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Path;
 import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.engine.CommandCodec;
 import edu.towson.cosc442.halls7800.engine.Difficulty;
 import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.engine.MoveCommand;
 import edu.towson.cosc442.halls7800.engine.SearchCommand;
+import edu.towson.cosc442.halls7800.engine.ThrowCommand;
 import edu.towson.cosc442.halls7800.engine.WaitCommand;
 import edu.towson.cosc442.halls7800.gen.GameFactory;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.item.Item;
+import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.world.Direction;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Trap;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class ReplayRunnerTest {
+
+    @Test
+    void continueReplaysPotionThrowFromSavedRun(@TempDir Path directory) {
+        GameSession original = GameFactory.newGame(1L, "Tester", Difficulty.UNDERGRADUATE);
+        // Seed 1 reaches a visible monster on depth 1 using only normal game inputs.
+        String approach = "M:NORTH_EAST M:NORTH_EAST M:NORTH_EAST M:EAST M:NORTH_EAST M:NORTH_EAST "
+                + "M:NORTH_EAST M:NORTH_EAST M:EAST M:EAST M:EAST M:EAST M:EAST S:D "
+                + "M:SOUTH_EAST M:SOUTH M:SOUTH M:SOUTH";
+        for (String action : approach.split(" ")) {
+            CommandCodec.apply(original, action);
+        }
+        var pack = original.player().inventory();
+        Potion potion = pack.ofType(Potion.class).get(0);
+        int slot = pack.indexOf(potion);
+        assertTrue(original.submit(new ThrowCommand(slot)).performed());
+        assertTrue(original.messages().all().stream().anyMatch(entry -> entry.text().contains("shatters on")));
+        assertTrue(pack.ofType(Potion.class).isEmpty());
+
+        SaveStore store = new SaveStore(directory);
+        store.saveRun(RunRecord.of(original));
+        RunRecord saved = store.loadRun().orElseThrow();
+        assertEquals("T:" + slot, saved.actions().get(saved.actions().size() - 1));
+        GameSession restored = ReplayRunner.replay(saved);
+
+        assertEquals(original.turn(), restored.turn());
+        assertEquals(original.floor().depth(), restored.floor().depth());
+        assertEquals(original.player().position(), restored.player().position());
+        assertEquals(original.player().hp(), restored.player().hp());
+        assertEquals(original.render(), restored.render());
+        assertEquals(original.messages().all(), restored.messages().all());
+        assertTrue(restored.player().inventory().ofType(Potion.class).isEmpty());
+    }
 
     @Test
     void savedRecordReplaysToTheSameState() {
