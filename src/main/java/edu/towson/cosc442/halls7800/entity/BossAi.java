@@ -80,7 +80,9 @@ public final class BossAi {
             case HOLLOW_REGISTRAR -> {
                 registrarPhase(boss, phase, session);
                 int egg_prob = session.rng(RandomStream.AI).nextInt(1000);
-                if (egg_prob == 0) {
+                if (egg_prob == 0 && true) {
+                    session.messageIfVisible(boss.position(),
+                    "The Hollow Registrar has rejected your transcript. Back to the Atrium!");
                     session.publish(new GameEvent(
                         GameEvent.Type.RUN_RESTART_REQUESTED,
                         "The Hollow Registrar has rejected your transcript. Back to the Atrium!",
